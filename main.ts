@@ -157,6 +157,11 @@ await runBars({
       pending = null;
     }
 
+    // A minute with no CBBTC bar carries no new close: state.close() would
+    // return the previous minute's close, so skip the bar entirely instead
+    // of pushing a duplicate close that would shift the lookback.
+    if (!batch.bars.some((b) => b.symbol === SYMBOL)) return [];
+
     // Record this bar's close; the bar index is the count of bars seen.
     closes.push(Number(close));
     const bar = closes.length - 1;
